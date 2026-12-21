@@ -8,15 +8,22 @@ const nodeTest = Object.assign((name, ...rest) => global.it(name, rest[rest.leng
 const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
+const advancedFormat = require('../../src/plugin/advancedFormat').default
+const isoWeeksInYear = require('../../src/plugin/isoWeeksInYear').default
+const customParseFormat = require('../../src/plugin/customParseFormat').default
+const weekYear = require('../../src/plugin/weekYear').default
+const weekOfYear = require('../../src/plugin/weekOfYear').default
+const isoWeek = require('../../src/plugin/isoWeek').default
 
-dayjs.extend(require('../../src/plugin/advancedFormat').default)
-dayjs.extend(require('../../src/plugin/customParseFormat').default)
-dayjs.extend(require('../../src/plugin/weekYear').default)
-dayjs.extend(require('../../src/plugin/weekOfYear').default)
-dayjs.extend(require('../../src/plugin/isoWeek').default)
-dayjs.extend(require('../../src/plugin/isoWeeksInYear').default)
+dayjs.extend(advancedFormat)
+dayjs.extend(customParseFormat)
+dayjs.extend(weekYear)
+dayjs.extend(weekOfYear)
+dayjs.extend(isoWeek)
+dayjs.extend(isoWeeksInYear)
 
-test("dayjs('2020-12', 'YYYY-ww').format('YYYY-ww') equals '2020-12'", () => {
-  assert.equal(dayjs('2020-12', 'YYYY-ww', true).format('YYYY-ww') === '2020-12', true)
-  assert.equal(dayjs('2020-12', 'YYYY-ww').format('YYYY-ww'), '2020-12')
+test('dayjs("2020-12", "YYYY-ww", true).format("YYYY-ww") round-trips', () => {
+  const parsed = dayjs('2020-12', 'YYYY-ww', true)
+  assert.equal(parsed.format('YYYY-ww') === '2020-12', true)
+  assert.equal(parsed.format('YYYY-ww'), '2020-12')
 })
