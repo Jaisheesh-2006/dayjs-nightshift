@@ -33,17 +33,15 @@ afterAll(() => {
 const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
-const utc = require('../../src/plugin/utc').default
-const timezone = require('../../src/plugin/timezone').default
 
-dayjs.extend(utc)
-dayjs.extend(timezone)
+dayjs.extend(require('../../src/plugin/utc').default)
+dayjs.extend(require('../../src/plugin/timezone').default)
 
-test('minute(0) on a Europe/Dublin tz instance changes only the minute', () => {
+test('setting minute in a time zone keeps the hour', () => {
   test.mock.timers.enable({ apis: ['Date'], now: new Date('2023-03-23T10:23:09Z') })
-  const format = 'YYYY-MM-DDTHH:mm:ssZ[Z]'
+  const fmt = 'YYYY-MM-DDTHH:mm:ssZ[Z]'
   let testTime = dayjs().tz('Europe/Dublin')
-  assert.equal(testTime.format(format), '2023-03-23T10:23:09+00:00Z')
+  assert.equal(testTime.format(fmt), '2023-03-23T10:23:09+00:00Z')
   testTime = testTime.minute(0)
-  assert.equal(testTime.format(format), '2023-03-23T10:00:09+00:00Z')
+  assert.equal(testTime.format(fmt), '2023-03-23T10:00:09+00:00Z')
 })
