@@ -29,7 +29,7 @@ const duration = require('../../src/plugin/duration').default
 
 dayjs.extend(duration)
 
-test('adding a 1 month duration moves 2020-10-01 to 2020-11-01', () => {
+test('adding a one month duration moves to the same day next month', () => {
   const result = dayjs('2020-10-01').add(dayjs.duration(1, 'months'))
   assert.equal(result.format('YYYY-MM-DD'), '2020-11-01')
 })
