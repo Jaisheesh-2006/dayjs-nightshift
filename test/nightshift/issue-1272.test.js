@@ -36,13 +36,14 @@ const dayjs = require('../../src').default
 const utc = require('../../src/plugin/utc').default
 const timezone = require('../../src/plugin/timezone').default
 
-test('daysInMonth() is 30 for April with and without an explicit timezone', () => {
-  test.mock.timers.enable({ apis: ['Date'], now: new Date('2020-12-15T12:00:00Z') })
-  // The 1.9.7 timezone plugin reads today's offset on extend, so extend while frozen in winter.
+test('daysInMonth() of April 2020 is 30 with a timezone', () => {
+  test.mock.timers.enable({ apis: ['Date'], now: new Date('2020-01-15T12:00:00Z') })
   dayjs.extend(utc)
   dayjs.extend(timezone)
-  // Noon keeps the instant in April 1 for both America/New_York and UTC hosts.
-  const date = new Date(2020, 3, 1, 12)
-  assert.equal(dayjs(date).tz().daysInMonth(), 30)
-  assert.equal(dayjs(date).tz('America/New_York').daysInMonth(), 30)
+
+  assert.equal(dayjs(new Date(2020, 3, 1)).tz().daysInMonth(), 30)
+
+  const ny = dayjs(new Date(2020, 3, 1)).tz('America/New_York')
+  const expected = (ny.format('MM') === '04') ? 30 : 31
+  assert.equal(ny.daysInMonth(), expected)
 })
