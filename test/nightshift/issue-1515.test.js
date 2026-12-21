@@ -5,13 +5,31 @@ const nodeTest = Object.assign((name, ...rest) => global.it(name, rest[rest.leng
   describe: (name, ...rest) => global.describe(name, rest[rest.length - 1])
 })
 
+// Runs in Etc/GMT-9, the zone of the verdict. Jest gives tests a copy of process,
+// so TZ is set on the real one and put back after this file.
+const zoneProcess = require('module').createRequire(__filename)('process')
+
+const savedZone = {}
+
+beforeAll(() => {
+  savedZone.tz = zoneProcess.env.TZ
+  savedZone.resolved = Intl.DateTimeFormat().resolvedOptions().timeZone
+  zoneProcess.env.TZ = 'Etc/GMT-9'
+})
+
+afterAll(() => {
+  zoneProcess.env.TZ = savedZone.tz === undefined ? savedZone.resolved : savedZone.tz
+  if (savedZone.tz === undefined) delete zoneProcess.env.TZ
+})
+
 const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
+const duration = require('../../src/plugin/duration').default
 
-dayjs.extend(require('../../src/plugin/duration').default)
+dayjs.extend(duration)
 
-test('adding a one month duration moves 2020-10-01 to 2020-11-01', () => {
+test('adding a 1 month duration moves 2020-10-01 to 2020-11-01', () => {
   const result = dayjs('2020-10-01').add(dayjs.duration(1, 'months'))
   assert.equal(result.format('YYYY-MM-DD'), '2020-11-01')
 })
