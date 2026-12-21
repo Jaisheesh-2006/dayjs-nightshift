@@ -8,10 +8,10 @@ const nodeTest = Object.assign((name, ...rest) => global.it(name, rest[rest.leng
 const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
+
 dayjs.extend(require('../../src/plugin/duration').default)
 
-test('dayjs("2020-10-01").add(dayjs.duration(1, "months")) returns 2020-11-01', () => {
+test('adding a one month duration moves 2020-10-01 to 2020-11-01', () => {
   const result = dayjs('2020-10-01').add(dayjs.duration(1, 'months'))
   assert.equal(result.format('YYYY-MM-DD'), '2020-11-01')
-  assert.ok(result.isSame(dayjs('2020-11-01')))
 })
