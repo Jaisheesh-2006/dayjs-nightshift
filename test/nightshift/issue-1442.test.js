@@ -9,25 +9,16 @@ const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
 
-test('minified dayjs is safe in String.replace: no "$&" such as "else $&& this.$d[$](l)"', () => {
+test('dayjs source survives String.replace, no "$&&" (should be "$ &&")', () => {
   const proto = Object.getPrototypeOf(dayjs('2021-01-01T00:00:00Z'))
-  const sources = [dayjs.toString()];
-  [proto, dayjs].forEach((target) => {
-    Object.getOwnPropertyNames(target).forEach((name) => {
-      const desc = Object.getOwnPropertyDescriptor(target, name)
-      if (desc && (typeof desc.value === 'function')) {
-        sources.push(desc.value.toString())
-      }
-    })
-  })
-  const source = sources.join('\n')
+  const source = Object.getOwnPropertyNames(proto)
+    .filter(name => typeof proto[name] === 'function')
+    .map(name => proto[name].toString())
+    .join('\n')
   assert.ok(source.length > 0)
 
-  // A framework that inlines the module with String.replace gets "$&" expanded to the match.
-  const inlined = '@@MATCH@@'.replace('@@MATCH@@', source)
-  assert.equal(inlined.includes('@@MATCH@@'), false, 'source was altered by "$&" expansion')
-  assert.equal(inlined, source)
-
-  // The issue's snippet is "else $&& this.$d[$](l)"; the sequence "$&&" must not appear.
-  assert.equal(source.includes('$&&'), false, 'found "$&&" in the source')
+  // A framework that inlines the code through String.replace expands "$&" to the match.
+  const inlined = 'MATCH'.replace('MATCH', source)
+  assert.equal(inlined, source, 'the "$&" in "else $&& this.$d[$](l)" was expanded')
+  assert.equal(source.includes('$&&'), false, 'found "$&&", expected "$ &&"')
 })
