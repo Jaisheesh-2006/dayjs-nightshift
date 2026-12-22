@@ -37,7 +37,7 @@ const dayjs = require('../../src').default
 dayjs.extend(require('../../src/plugin/utc').default)
 dayjs.extend(require('../../src/plugin/timezone').default)
 
-test('setting minute in a time zone keeps the hour', () => {
+test('setting minute on a tz instance keeps the hour', () => {
   test.mock.timers.enable({ apis: ['Date'], now: new Date('2023-03-23T10:23:09Z') })
   const fmt = 'YYYY-MM-DDTHH:mm:ssZ[Z]'
   let testTime = dayjs().tz('Europe/Dublin')
