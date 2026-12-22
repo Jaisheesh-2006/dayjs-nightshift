@@ -230,8 +230,13 @@ class Duration {
   }
 
   humanize(withSuffix) {
+    const years = this.years()
+    const months = this.months()
+    const rest = this.$ms - (years * MILLISECONDS_A_YEAR) - (months * MILLISECONDS_A_MONTH)
     return $d()
-      .add(this.$ms, 'ms')
+      .add(years, 'y')
+      .add(months, 'M')
+      .add(rest, 'ms')
       .locale(this.$l)
       .fromNow(!withSuffix)
   }
