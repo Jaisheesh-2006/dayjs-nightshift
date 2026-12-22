@@ -7,6 +7,7 @@ const match2 = /\d\d/ // 00 - 99
 const match3 = /\d{3}/ // 000 - 999
 const match4 = /\d{4}/ // 0000 - 9999
 const match1to2 = /\d\d?/ // 0 - 99
+const matchHour = /2[0-3]|[01]?\d/ // 0 - 23
 const matchSigned = /[+-]?\d+/ // -inf - inf
 const matchOffset = /[+-]\d\d:?(\d\d)?|Z/ // +00:00 -00:00 +0000 or -0000 +00 or Z
 const matchWord = /\d*[^-_:/,()\s\d]+/ // Word
@@ -82,8 +83,8 @@ const expressions = {
   ss: [match1to2, addInput('seconds')],
   m: [match1to2, addInput('minutes')],
   mm: [match1to2, addInput('minutes')],
-  H: [match1to2, addInput('hours')],
-  h: [match1to2, addInput('hours')],
+  H: [matchHour, addInput('hours')],
+  h: [matchHour, addInput('hours')],
   HH: [match1to2, addInput('hours')],
   hh: [match1to2, addInput('hours')],
   D: [match1to2, addInput('day')],
