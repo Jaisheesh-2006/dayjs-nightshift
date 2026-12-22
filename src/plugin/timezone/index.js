@@ -1,4 +1,4 @@
-import { MILLISECONDS_A_DAY, MIN, MS } from '../../constant'
+import { MILLISECONDS_A_DAY, MIN } from '../../constant'
 
 const typeToPos = {
   year: 0,
@@ -26,6 +26,7 @@ const getDateTimeFormat = (timezone, options = {}) => {
       hour: '2-digit',
       minute: '2-digit',
       second: '2-digit',
+      era: 'short',
       timeZoneName
     })
     dtfCache[key] = dtf
@@ -58,8 +59,10 @@ export default (o, c, d) => {
     // https://github.com/nodejs/node/issues/33027
     /* istanbul ignore next */
     const fixedHour = hour === 24 ? 0 : hour
-    const utcString = `${filled[0]}-${filled[1]}-${filled[2]} ${fixedHour}:${filled[4]}:${filled[5]}:000`
-    const utcTs = d.utc(utcString).valueOf()
+    // Intl prints a BC year as a positive number, and the string parser rejects years below 1000
+    const isBC = formatResult.some(({ type, value }) => type === 'era' && value === 'BC')
+    const utcTs = new Date(0).setUTCFullYear(isBC ? 1 - filled[0] : filled[0], filled[1] - 1, filled[2])
+      + (((((fixedHour * 60) + filled[4]) * 60) + filled[5]) * 1000)
     let asTS = +timestamp
     const over = asTS % 1000
     asTS -= over
@@ -96,15 +99,13 @@ export default (o, c, d) => {
     if (!this.isValid()) return this
     const oldOffset = this.utcOffset()
     const date = this.toDate()
-    const target = date.toLocaleString('en-US', { timeZone: timezone })
-    const offset = tzOffset(+date, timezone)
+    const offset = Math.round(tzOffset(+date, timezone))
     const isUTC = !Number(offset)
     let ins
     if (isUTC) { // if utcOffset is 0, turn it to UTC mode
       ins = this.utcOffset(0, keepLocalTime)
     } else {
-      ins = d(target, { locale: this.$L }).$set(MS, this.$ms)
-        .utcOffset(offset, true)
+      ins = d(date, { locale: this.$L }).utcOffset(offset)
       if (keepLocalTime) {
         const newOffset = ins.utcOffset()
         ins = ins.add(oldOffset - newOffset, MIN)
