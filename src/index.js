@@ -66,6 +66,9 @@ const parseDate = (cfg) => {
   if (Utils.u(date)) return new Date() // today
   if (date instanceof Date) return new Date(date)
   if (typeof date === 'string' && !/Z$/i.test(date)) {
+    if (/^(?!(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|mon|tue|wed|thu|fri|sat|sun))[a-z]+-\d+$/i.test(date)) {
+      return new Date(Number.NaN) // e.g. 'cat-1' is parsed by Date's legacy fallback
+    }
     const d = date.match(C.REGEX_PARSE)
     if (d) {
       const m = d[2] - 1 || 0
