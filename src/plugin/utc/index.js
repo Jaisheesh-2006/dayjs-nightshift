@@ -45,6 +45,7 @@ export default (option, Dayjs, dayjs) => {
     if (cfg.utc) {
       this.$u = true
     }
+    this.$k = !!(cfg.x && cfg.x.$keepUtcFields)
     if (!this.$utils().u(cfg.$offset)) {
       this.$offset = cfg.$offset
     }
@@ -53,7 +54,7 @@ export default (option, Dayjs, dayjs) => {
 
   const oldInit = proto.init
   proto.init = function () {
-    if (this.$u) {
+    if (this.$u || this.$k) {
       const { $d } = this
       this.$y = $d.getUTCFullYear()
       this.$M = $d.getUTCMonth()
@@ -97,6 +98,9 @@ export default (option, Dayjs, dayjs) => {
     if (keepLocalTime) {
       ins.$offset = offset
       ins.$u = false
+      if (this.$u) {
+        ins.$x = Object.assign({}, ins.$x, { $keepUtcFields: true })
+      }
       return ins
     }
 
