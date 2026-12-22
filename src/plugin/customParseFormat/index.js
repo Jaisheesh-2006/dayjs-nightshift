@@ -178,7 +178,24 @@ function makeParser(format) {
   }
 }
 
+let parsedZone
+
+const formatStrict = (instance, format, d) => {
+  if (!parsedZone) return instance.format(format)
+  // format in the zone of the input instead of the local zone
+  const minutes = -parsedZone.offset
+  const abs = Math.abs(minutes)
+  const sign = minutes < 0 ? '-' : '+'
+  const hh = `${100 + Math.floor(abs / 60)}`.slice(1)
+  const mm = `${100 + (abs % 60)}`.slice(1)
+  const zoned = d(new Date(instance.$d.getTime() + (minutes * 60 * 1000)), { locale: instance.$L, utc: true })
+  return zoned.format(format.replace(formattingTokens, token => (
+    { Z: `[${sign}${hh}:${mm}]`, ZZ: `[${sign}${hh}${mm}]` }[token] || token
+  )))
+}
+
 const parseFormattedInput = (input, format, utc, dayjs) => {
+  parsedZone = undefined
   try {
     if (['x', 'X'].indexOf(format) > -1) return new Date((format === 'X' ? 1000 : 1) * input)
     const parser = makeParser(format)
@@ -197,6 +214,7 @@ const parseFormattedInput = (input, format, utc, dayjs) => {
     const s = seconds || 0
     const ms = milliseconds || 0
     if (zone) {
+      parsedZone = zone
       return new Date(Date.UTC(y, M, d, h, m, s, ms + (zone.offset * 60 * 1000)))
     }
     if (utc) {
@@ -245,7 +263,7 @@ export default (o, C, d) => {
       // use != to treat
       // input number 1410715640579 and format string '1410715640579' equal
       // eslint-disable-next-line eqeqeq
-      if (isStrict && date != this.format(format)) {
+      if (isStrict && date != formatStrict(this, format, d)) {
         this.$d = new Date('')
       }
       // reset global locale to make parallel unit test
