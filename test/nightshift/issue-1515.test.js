@@ -25,11 +25,10 @@ afterAll(() => {
 const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
-const duration = require('../../src/plugin/duration').default
 
-dayjs.extend(duration)
+dayjs.extend(require('../../src/plugin/duration').default)
 
-test('adding a one month duration moves to the same day next month', () => {
+test('adding a one month duration to 2020-10-01 gives 2020-11-01', () => {
   const result = dayjs('2020-10-01').add(dayjs.duration(1, 'months'))
-  assert.equal(result.format('YYYY-MM-DD'), '2020-11-01')
+  assert.equal(result.format('YYYY-MM-DD'), dayjs('2020-11-01').format('YYYY-MM-DD'))
 })
