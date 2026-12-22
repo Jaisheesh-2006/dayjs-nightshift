@@ -29,21 +29,11 @@ const dayjs = require('../../src').default
 dayjs.extend(require('../../src/plugin/utc').default)
 dayjs.extend(require('../../src/plugin/timezone').default)
 
-test('America/Los_Angeles is -07:00 on 2020-08-01 for every input form', () => {
-  assert.equal(
-    dayjs.tz(1596265200000, 'America/Los_Angeles').format(),
-    '2020-08-01T00:00:00-07:00'
-  )
-  assert.equal(
-    dayjs.tz('2020-08-01', 'America/Los_Angeles').format(),
-    '2020-08-01T00:00:00-07:00'
-  )
-  assert.equal(
-    dayjs('2020-08-01').tz('America/Los_Angeles').format(),
-    '2020-08-01T00:00:00-07:00'
-  )
-  assert.equal(
-    dayjs('2020-08-01').tz('America/Los_Angeles').utcOffset() / 60,
-    -7
-  )
+test('issue 1216: America/Los_Angeles is -07:00 on 2020-08-01 for every input', () => {
+  const zone = 'America/Los_Angeles'
+
+  assert.equal(dayjs.tz(1596265200000, zone).format(), '2020-08-01T00:00:00-07:00')
+  assert.equal(dayjs.tz('2020-08-01', zone).format(), '2020-08-01T00:00:00-07:00')
+  assert.equal(dayjs('2020-08-01').tz(zone).format('Z'), '-07:00')
+  assert.equal(dayjs('2020-08-01').tz(zone).utcOffset() / 60, -7)
 })
