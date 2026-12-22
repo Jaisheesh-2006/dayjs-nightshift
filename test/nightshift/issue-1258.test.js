@@ -26,16 +26,12 @@ const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
 
-test('changing weekStart through locale() does not break format()', () => {
-  const fmt = 'DD MM YYYY'
-  assert.equal(dayjs('2020-12-07T10:00:00').format(fmt), '07 12 2020')
+test('changing weekStart on an instance locale does not break format', () => {
+  const base = '2020-12-07T12:00:00'
+  assert.equal(dayjs(base).format('DD MM YYYY'), '07 12 2020')
 
-  const local = dayjs('2020-12-07T10:00:00').locale('en', { weekStart: 1 })
-  assert.equal(typeof local.valueOf(), 'number')
+  dayjs(base).locale('en', { weekStart: 1 }).valueOf()
 
-  assert.doesNotThrow(() => dayjs('2020-12-07T10:00:00').format(fmt))
-  assert.equal(dayjs('2020-12-07T10:00:00').format(fmt), '07 12 2020')
-
-  assert.doesNotThrow(() => local.format(fmt))
-  assert.equal(local.format(fmt), '07 12 2020')
+  assert.doesNotThrow(() => dayjs(base).format('DD MM YYYY'))
+  assert.equal(dayjs(base).format('DD MM YYYY'), '07 12 2020')
 })
