@@ -197,7 +197,9 @@ const parseFormattedInput = (input, format, utc, dayjs) => {
     const s = seconds || 0
     const ms = milliseconds || 0
     if (zone) {
-      return new Date(Date.UTC(y, M, d, h, m, s, ms + (zone.offset * 60 * 1000)))
+      const zoned = new Date(Date.UTC(y, M, d, h, m, s, ms + (zone.offset * 60 * 1000)))
+      zoned.zoneOffset = zone.offset
+      return zoned
     }
     if (utc) {
       return new Date(Date.UTC(y, M, d, h, m, s, ms))
@@ -242,10 +244,17 @@ export default (o, C, d) => {
       this.$d = parseFormattedInput(date, format, utc, d)
       this.init()
       if (pl && pl !== true) this.$L = this.locale(pl).$L
+      const { zoneOffset } = this.$d
+      let current = this
+      if (isStrict && zoneOffset !== undefined) {
+        // format in the parsed zone instead of the local zone
+        current = d(this.$d.getTime() - (zoneOffset * 60 * 1000), { utc: true, locale: this.$L })
+        current.utcOffset = () => -zoneOffset
+      }
       // use != to treat
       // input number 1410715640579 and format string '1410715640579' equal
       // eslint-disable-next-line eqeqeq
-      if (isStrict && date != this.format(format)) {
+      if (isStrict && date != current.format(format)) {
         this.$d = new Date('')
       }
       // reset global locale to make parallel unit test
