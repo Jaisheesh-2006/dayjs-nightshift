@@ -185,6 +185,7 @@ const parseFormattedInput = (input, format, utc, dayjs) => {
     const {
       year, month, day, hours, minutes, seconds, milliseconds, zone, week
     } = parser(input)
+    if (month > 12 || (year === 0 && !month)) throw new Error()
     const now = new Date()
     const d = day || ((!year && !month) ? now.getDate() : 1)
     const y = year || now.getFullYear()
