@@ -66,6 +66,7 @@ const parseDate = (cfg) => {
   if (Utils.u(date)) return new Date() // today
   if (date instanceof Date) return new Date(date)
   if (typeof date === 'string' && !/Z$/i.test(date)) {
+    if (/^\d{1,2}\/\d{1,2}$/.test(date)) return new Date(`${date}/${new Date().getFullYear()}`)
     const d = date.match(C.REGEX_PARSE)
     if (d) {
       const m = d[2] - 1 || 0
