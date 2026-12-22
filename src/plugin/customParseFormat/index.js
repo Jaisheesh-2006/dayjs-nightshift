@@ -245,7 +245,7 @@ export default (o, C, d) => {
       // use != to treat
       // input number 1410715640579 and format string '1410715640579' equal
       // eslint-disable-next-line eqeqeq
-      if (isStrict && date != this.format(format)) {
+      if (isStrict && date != this.format(format) && date != this.format(format.replace(/H/g, 'h'))) {
         this.$d = new Date('')
       }
       // reset global locale to make parallel unit test
