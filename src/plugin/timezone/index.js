@@ -132,6 +132,16 @@ export default (o, c, d) => {
     return startOfWithoutTz.tz(this.$x.$timezone, true)
   }
 
+  const oldSet = proto.set
+  proto.set = function (unit, value) {
+    const ins = oldSet.call(this, unit, value)
+    if (!this.$x || !this.$x.$timezone) {
+      return ins
+    }
+    // The offset may differ at the new wall time (e.g. across a DST change), so resolve it again
+    return d.tz(ins.format('YYYY-MM-DD HH:mm:ss:SSS'), this.$x.$timezone).locale(this.$L)
+  }
+
   d.tz = function (input, arg1, arg2) {
     const parseFormat = arg2 && arg1
     const timezone = arg2 || arg1 || defaultTimezone
