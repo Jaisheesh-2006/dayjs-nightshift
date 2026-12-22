@@ -41,7 +41,7 @@ const dayjs = function (date, c) {
     return date.clone()
   }
   // eslint-disable-next-line no-nested-ternary
-  const cfg = typeof c === 'object' ? c : {}
+  const cfg = typeof c === 'object' && !Array.isArray(c) ? c : {}
   cfg.date = date
   cfg.args = arguments// eslint-disable-line prefer-rest-params
   return new Dayjs(cfg) // eslint-disable-line no-use-before-define
