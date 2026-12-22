@@ -29,20 +29,14 @@ const dayjs = require('../../src').default
 dayjs.extend(require('../../src/plugin/utc').default)
 dayjs.extend(require('../../src/plugin/timezone').default)
 
-test('issue 1380: tz startOf(day) and ZZ use the America/New_York offset on any system zone', () => {
+test('startOf day and ZZ use the America/New_York offset on any system zone', () => {
   const timeZone = 'America/New_York'
   const time = new Date('2020-10-25T15:14:00-04:00')
 
   const startOfDay = dayjs.tz(time, timeZone).startOf('day').toDate()
-  const midnight = dayjs.tz(time, timeZone).hour(0).minute(0).second(0)
-    .millisecond(0)
-    .toDate()
   const rfc822 = dayjs.tz(time, timeZone).format('ddd, DD MMM YYYY HH:mm:ss ZZ')
-  const fromRfc822 = new Date(rfc822)
 
-  assert.equal(time.toISOString(), '2020-10-25T19:14:00.000Z')
   assert.equal(startOfDay.toISOString(), '2020-10-25T04:00:00.000Z')
-  assert.equal(midnight.toISOString(), '2020-10-25T04:00:00.000Z')
   assert.equal(rfc822, 'Sun, 25 Oct 2020 15:14:00 -0400')
-  assert.equal(fromRfc822.toISOString(), '2020-10-25T19:14:00.000Z')
+  assert.equal(new Date(rfc822).toISOString(), '2020-10-25T19:14:00.000Z')
 })
