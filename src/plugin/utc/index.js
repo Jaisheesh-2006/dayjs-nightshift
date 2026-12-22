@@ -100,9 +100,14 @@ export default (option, Dayjs, dayjs) => {
       return ins
     }
 
-    const localTimezoneOffset = this.$u
+    let localTimezoneOffset = this.$u
       ? this.toDate().getTimezoneOffset() : -1 * this.utcOffset()
     ins = this.local().add(offset + localTimezoneOffset, MIN)
+    // The shifted date can fall on the other side of a system DST change,
+    // so re-align it with the system offset in force at the shifted date
+    const shiftedOffset = ins.$d.getTimezoneOffset()
+    ins = ins.add(shiftedOffset - localTimezoneOffset, MIN)
+    localTimezoneOffset = shiftedOffset
     ins.$offset = offset
     ins.$x.$localOffset = localTimezoneOffset
 
