@@ -25,11 +25,13 @@ afterAll(() => {
 const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
+const utc = require('../../src/plugin/utc').default
+const timezone = require('../../src/plugin/timezone').default
 
-dayjs.extend(require('../../src/plugin/utc').default)
-dayjs.extend(require('../../src/plugin/timezone').default)
+dayjs.extend(utc)
+dayjs.extend(timezone)
 
-test('issue 1260: tz conversion respects DST', () => {
+test('tz converts with the daylight saving offset in effect', () => {
   const when = '2020-07-30T12:00:00+00:00'
   assert.equal(dayjs(when).tz('Europe/London').format('HH:mm Z'), '13:00 +01:00')
   assert.equal(dayjs(when).tz('America/New_York').format('HH:mm Z'), '08:00 -04:00')
