@@ -11,7 +11,7 @@ export default (o, c, d) => {
     if (dates.length === 1 && dates[0].length > 0) {
       [dates] = dates
     }
-    dates = dates.filter(date => date)
+    dates = dates.filter(date => date).map(date => (d.isDayjs(date) ? date : d(date)))
     let result;
     [result] = dates
     for (let i = 1; i < dates.length; i += 1) {
