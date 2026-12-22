@@ -8,21 +8,20 @@ const nodeTest = Object.assign((name, ...rest) => global.it(name, rest[rest.leng
 const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
+const utc = require('../../src/plugin/utc').default
+const timezone = require('../../src/plugin/timezone').default
+const advancedFormat = require('../../src/plugin/advancedFormat').default
+const localizedFormat = require('../../src/plugin/localizedFormat').default
 
-dayjs.extend(require('../../src/plugin/utc').default)
-dayjs.extend(require('../../src/plugin/timezone').default)
-dayjs.extend(require('../../src/plugin/localizedFormat').default)
-dayjs.extend(require('../../src/plugin/advancedFormat').default)
+dayjs.extend(utc)
+dayjs.extend(timezone)
+dayjs.extend(advancedFormat)
+dayjs.extend(localizedFormat)
 
-function run(fmt) {
-  try {
-    return dayjs(null).format(fmt)
-  } catch (e) {
-    return `threw ${String(e && e.name)}: ${String(e && e.message)}`
-  }
-}
-
-test('format on dayjs(null) returns "Invalid Date" instead of throwing', () => {
-  assert.equal(run('lll'), 'Invalid Date')
-  assert.equal(run('lll z'), 'Invalid Date')
+test('format of an invalid date with a z token returns Invalid Date instead of throwing', () => {
+  const throws = (fn) => { try { fn(); return false } catch (error) { return true } }
+  assert.equal(throws(() => dayjs(null).format('lll')), false)
+  assert.equal(throws(() => dayjs(null).format('lll z')), false)
+  assert.equal(dayjs(null).format('lll'), 'Invalid Date')
+  assert.equal(dayjs(null).format('lll z'), 'Invalid Date')
 })
