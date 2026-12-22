@@ -31,7 +31,7 @@ const timezone = require('../../src/plugin/timezone').default
 dayjs.extend(utc)
 dayjs.extend(timezone)
 
-test('dayjs.tz(ms, UTC).startOf(day) returns the UTC midnight of the same day', () => {
+test('dayjs.tz(ms, "UTC").startOf("day") returns the UTC midnight of the same day', () => {
   const ms = new Date('2024-11-03T23:00:00Z').getTime()
   const expected = new Date('2024-11-03T00:00:00Z').getTime()
 
