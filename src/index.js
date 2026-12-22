@@ -79,6 +79,9 @@ const parseDate = (cfg) => {
     }
   }
 
+  if (typeof date === 'string') {
+    return new Date(date.replace(/^(\d{4})\/(\d{1,2})\/(\d{1,2})(?=T)/i, '$1-$2-$3'))
+  }
   return new Date(date) // everything else
 }
 
