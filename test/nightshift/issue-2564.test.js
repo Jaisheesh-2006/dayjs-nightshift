@@ -31,10 +31,11 @@ const timezone = require('../../src/plugin/timezone').default
 dayjs.extend(utc)
 dayjs.extend(timezone)
 
-test('add(1, month) on a dayjs.tz date keeps the day of the month', () => {
+test('dayjs.tz(...).add(1, "month") keeps the day of the month', () => {
   dayjs.tz.setDefault('UTC')
 
-  const result = dayjs.tz('2024-01-15').add(1, 'month').toISOString()
-
-  assert.equal(result, '2024-02-15T00:00:00.000Z')
+  assert.equal(
+    dayjs.tz('2024-01-15').add(1, 'month').toISOString(),
+    '2024-02-15T00:00:00.000Z'
+  )
 })
