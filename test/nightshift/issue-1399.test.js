@@ -25,18 +25,17 @@ afterAll(() => {
 const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
-
 dayjs.extend(require('../../src/plugin/utc').default)
 dayjs.extend(require('../../src/plugin/timezone').default)
 
-test('isSame prints "true" for two identical dayjs(str).tz(America/New_York) values', () => {
-  const check = (str) => {
+test('isSame is true for two identical dayjs(str).tz(America/New_York) objects', () => {
+  const same = (str) => {
     const tz = 'America/New_York'
     const day1 = dayjs(str).tz(tz)
     const day2 = dayjs(str).tz(tz)
     return day1.isSame(day2)
-  }
-
-  assert.equal(String(check('2021-03-28T00:00:00Z')), 'true')
-  assert.equal(String(check('2021-03-29T00:00:00Z')), 'true')
+  };
+  ['2021-03-28T00:00:00Z', '2021-03-29T00:00:00Z'].forEach((str) => {
+    assert.equal(same(str), true, str)
+  })
 })
