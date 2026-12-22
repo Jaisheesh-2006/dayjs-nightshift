@@ -22,8 +22,7 @@ dayjs.extend(weekOfYear)
 dayjs.extend(isoWeek)
 dayjs.extend(isoWeeksInYear)
 
-test('dayjs("2020-12", "YYYY-ww", true).format("YYYY-ww") round-trips', () => {
-  const parsed = dayjs('2020-12', 'YYYY-ww', true)
-  assert.equal(parsed.format('YYYY-ww') === '2020-12', true)
-  assert.equal(parsed.format('YYYY-ww'), '2020-12')
+test('dayjs("2020-12", "YYYY-ww").format("YYYY-ww") round-trips', () => {
+  assert.equal(dayjs('2020-12', 'YYYY-ww', true).format('YYYY-ww') === '2020-12', true)
+  assert.equal(dayjs('2020-12', 'YYYY-ww').format('YYYY-ww'), '2020-12')
 })
