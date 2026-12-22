@@ -25,7 +25,6 @@ afterAll(() => {
 const test = nodeTest
 const assert = require('assert').strict
 const dayjs = require('../../src').default
-
 dayjs.extend(require('../../src/plugin/utc').default)
 dayjs.extend(require('../../src/plugin/timezone').default)
 
