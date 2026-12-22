@@ -1,6 +1,6 @@
 import { u } from '../localizedFormat/utils'
 
-const formattingTokens = /(\[[^[]*\])|([-_:/.,()\s]+)|(A|a|Q|YYYY|YY?|ww?|MM?M?M?|Do|DD?|hh?|HH?|mm?|ss?|S{1,3}|z|ZZ?)/g
+const formattingTokens = /(\[[^[]*\])|([-_:/.,()\s]+)|(A|a|Q|YYYY|YY?|ww?|MM?M?M?|Do|dddd?|DD?|hh?|HH?|mm?|ss?|S{1,3}|z|ZZ?)/g
 
 const match1 = /\d/ // 0 - 9
 const match2 = /\d\d/ // 00 - 99
@@ -59,6 +59,7 @@ const meridiemMatch = (input, isLowerCase) => {
   }
   return isAfternoon
 }
+const weekdayExpression = [matchWord, () => {}]
 const expressions = {
   A: [matchWord, function (input) {
     this.afternoon = meridiemMatch(input, false)
@@ -98,6 +99,8 @@ const expressions = {
       }
     }
   }],
+  ddd: weekdayExpression,
+  dddd: weekdayExpression,
   w: [match1to2, addInput('week')],
   ww: [match2, addInput('week')],
   M: [match1to2, addInput('month')],
