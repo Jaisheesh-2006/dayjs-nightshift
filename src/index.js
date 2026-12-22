@@ -79,6 +79,14 @@ const parseDate = (cfg) => {
     }
   }
 
+  const r = typeof date === 'string' && date.match(/^([A-Za-z]{3}), (\d{1,2}) ([A-Za-z]{3}) (\d{4}) /)
+  if (r) { // RFC2822 must be semantically valid
+    const u = new Date(Date.UTC(r[4], 'JanFebMarAprMayJunJulAugSepOctNovDec'.indexOf(r[3]) / 3, r[2]))
+    if (u.getUTCDate() !== +r[2] || 'SunMonTueWedThuFriSat'.indexOf(r[1]) / 3 !== u.getUTCDay()) {
+      return new Date(Number.NaN)
+    }
+  }
+
   return new Date(date) // everything else
 }
 
