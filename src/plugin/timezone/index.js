@@ -139,6 +139,10 @@ export default (o, c, d) => {
       // timestamp number || js Date || Day.js
       return d(input).tz(timezone)
     }
+    // A string that already carries an offset or Z denotes an exact instant
+    if (!parseFormat && /(Z|[+-]\d\d:?\d\d)$/.test(input)) {
+      return d(input).tz(timezone)
+    }
     const localTs = d.utc(input, parseFormat).valueOf()
     if (Number.isNaN(localTs)) {
       const ins = d(NaN)
