@@ -129,7 +129,16 @@ export default (o, c, d) => {
 
     const withoutTz = d(this.format('YYYY-MM-DD HH:mm:ss:SSS'), { locale: this.$L })
     const startOfWithoutTz = oldStartOf.call(withoutTz, units, startOf)
-    return startOfWithoutTz.tz(this.$x.$timezone, true)
+    const ins = startOfWithoutTz.tz(this.$x.$timezone, true)
+    if (!ins.isUTC()) {
+      return ins
+    }
+    // A zone at offset 0 (e.g. Europe/London in winter) keeps its wall time as a
+    // zero-offset instance instead of switching to UTC mode, as before 1.9.7.
+    const zero = startOfWithoutTz.clone()
+    zero.$offset = 0
+    zero.$x.$timezone = this.$x.$timezone
+    return zero
   }
 
   d.tz = function (input, arg1, arg2) {
