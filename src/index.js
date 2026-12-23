@@ -77,6 +77,10 @@ const parseDate = (cfg) => {
       return new Date(d[1], m, d[3]
         || 1, d[4] || 0, d[5] || 0, d[6] || 0, ms)
     }
+    const c = date.match(C.REGEX_PARSE_OFFSET)
+    if (c) { // compact ISO with offset, e.g. 20170719T112552+0000
+      return new Date(`${c[1]}-${c[2]}-${c[3]}T${c[4]}:${c[5]}:${c[6]}${c[7]}:${c[8]}`)
+    }
   }
 
   return new Date(date) // everything else
