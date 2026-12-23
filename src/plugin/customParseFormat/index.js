@@ -178,6 +178,9 @@ function makeParser(format) {
   }
 }
 
+// D, M, H... accept 1-2 digits, so "01" and "1" are the same value in strict mode
+const stripZeros = s => `${s}`.replace(/(^|\D)0+(?=\d)/g, '$1')
+
 const parseFormattedInput = (input, format, utc, dayjs) => {
   try {
     if (['x', 'X'].indexOf(format) > -1) return new Date((format === 'X' ? 1000 : 1) * input)
@@ -245,7 +248,7 @@ export default (o, C, d) => {
       // use != to treat
       // input number 1410715640579 and format string '1410715640579' equal
       // eslint-disable-next-line eqeqeq
-      if (isStrict && date != this.format(format)) {
+      if (isStrict && stripZeros(date) !== stripZeros(this.format(format))) {
         this.$d = new Date('')
       }
       // reset global locale to make parallel unit test
