@@ -18,6 +18,9 @@ const monthDiff = (a, b) => {
   // function from moment.js in order to keep the same result
   if (a.date() < b.date()) return -monthDiff(b, a)
   const wholeMonthDiff = ((b.year() - a.year()) * 12) + (b.month() - a.month())
+  if (!wholeMonthDiff) { // same month: measure against the length of that month
+    return +(-((b - a) / (a.daysInMonth() * C.MILLISECONDS_A_DAY)) || 0)
+  }
   const anchor = a.clone().add(wholeMonthDiff, C.M)
   const c = b - anchor < 0
   const anchor2 = a.clone().add(wholeMonthDiff + (c ? -1 : 1), C.M)
