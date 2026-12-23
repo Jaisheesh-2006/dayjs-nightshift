@@ -35,26 +35,11 @@ const prettyUnit = unit => `${$u.p(unit)}s`
 const isNegative = number => number < 0
 const roundNumber = number =>
   (isNegative(number) ? Math.ceil(number) : Math.floor(number))
-const absolute = number => Math.abs(number)
-const getNumberUnitFormat = (number, unit) => {
+const getNumberUnitFormat = (number, unit, flip) => {
   if (!number) {
-    return {
-      negative: false,
-      format: ''
-    }
+    return ''
   }
-
-  if (isNegative(number)) {
-    return {
-      negative: true,
-      format: `${absolute(number)}${unit}`
-    }
-  }
-
-  return {
-    negative: false,
-    format: `${number}${unit}`
-  }
+  return `${flip ? -number : number}${unit}`
 }
 
 class Duration {
@@ -84,7 +69,8 @@ class Duration {
       const d = input.match(DURATION_REGEX_PARSE)
       if (d) {
         const properties = d.slice(2)
-        const numberD = properties.map(value => (value != null ? Number(value) : 0));
+        const sign = d[1] === '-' ? -1 : 1
+        const numberD = properties.map(value => (value != null ? Number(value) * sign : 0));
         [
           this.$d.years,
           this.$d.months,
@@ -125,17 +111,10 @@ class Duration {
   }
 
   toISOString() {
-    const Y = getNumberUnitFormat(this.$d.years, 'Y')
-    const M = getNumberUnitFormat(this.$d.months, 'M')
-
     let days = +this.$d.days || 0
     if (this.$d.weeks) {
       days += this.$d.weeks * 7
     }
-
-    const D = getNumberUnitFormat(days, 'D')
-    const H = getNumberUnitFormat(this.$d.hours, 'H')
-    const m = getNumberUnitFormat(this.$d.minutes, 'M')
 
     let seconds = this.$d.seconds || 0
     if (this.$d.milliseconds) {
@@ -143,20 +122,17 @@ class Duration {
       seconds = Math.round(seconds * 1000) / 1000
     }
 
-    const S = getNumberUnitFormat(seconds, 'S')
+    const values = [
+      this.$d.years, this.$d.months, days, this.$d.hours, this.$d.minutes, seconds
+    ]
+    const negativeMode = isNegative(values.find(v => v))
+    const [Y, M, D, H, m, S] = ['Y', 'M', 'D', 'H', 'M', 'S']
+      .map((unit, i) => getNumberUnitFormat(values[i], unit, negativeMode))
 
-    const negativeMode =
-      Y.negative ||
-      M.negative ||
-      D.negative ||
-      H.negative ||
-      m.negative ||
-      S.negative
-
-    const T = H.format || m.format || S.format ? 'T' : ''
+    const T = H || m || S ? 'T' : ''
     const P = negativeMode ? '-' : ''
 
-    const result = `${P}P${Y.format}${M.format}${D.format}${T}${H.format}${m.format}${S.format}`
+    const result = `${P}P${Y}${M}${D}${T}${H}${m}${S}`
     return result === 'P' || result === '-P' ? 'P0D' : result
   }
 
