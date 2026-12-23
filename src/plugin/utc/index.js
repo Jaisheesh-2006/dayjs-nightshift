@@ -119,7 +119,7 @@ export default (option, Dayjs, dayjs) => {
   proto.valueOf = function () {
     const addedOffset = !this.$utils().u(this.$offset)
       ? this.$offset + (this.$x.$localOffset || this.$d.getTimezoneOffset()) : 0
-    return this.$d.valueOf() - (addedOffset * MILLISECONDS_A_MINUTE)
+    return this.$d.valueOf() - Math.round(addedOffset * MILLISECONDS_A_MINUTE)
   }
 
   proto.isUTC = function () {

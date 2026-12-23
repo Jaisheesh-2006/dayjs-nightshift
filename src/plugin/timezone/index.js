@@ -20,6 +20,7 @@ const getDateTimeFormat = (timezone, options = {}) => {
     dtf = new Intl.DateTimeFormat('en-US', {
       hour12: false,
       timeZone: timezone,
+      era: 'short',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
@@ -45,12 +46,15 @@ export default (o, c, d) => {
   const tzOffset = (timestamp, timezone) => {
     const formatResult = makeFormatParts(timestamp, timezone)
     const filled = []
+    let isBC = false
     for (let i = 0; i < formatResult.length; i += 1) {
       const { type, value } = formatResult[i]
       const pos = typeToPos[type]
 
       if (pos >= 0) {
         filled[pos] = parseInt(value, 10)
+      } else if (type === 'era') {
+        isBC = value === 'BC'
       }
     }
     const hour = filled[3]
@@ -58,8 +62,11 @@ export default (o, c, d) => {
     // https://github.com/nodejs/node/issues/33027
     /* istanbul ignore next */
     const fixedHour = hour === 24 ? 0 : hour
-    const utcString = `${filled[0]}-${filled[1]}-${filled[2]} ${fixedHour}:${filled[4]}:${filled[5]}:000`
-    const utcTs = d.utc(utcString).valueOf()
+    // setUTCFullYear keeps years 0-99 and BC years, which Date.UTC and parsing change
+    const utcDate = new Date(0)
+    utcDate.setUTCFullYear(isBC ? 1 - filled[0] : filled[0], filled[1] - 1, filled[2])
+    utcDate.setUTCHours(fixedHour, filled[4], filled[5], 0)
+    const utcTs = utcDate.valueOf()
     let asTS = +timestamp
     const over = asTS % 1000
     asTS -= over
@@ -96,14 +103,18 @@ export default (o, c, d) => {
     if (!this.isValid()) return this
     const oldOffset = this.utcOffset()
     const date = this.toDate()
-    const target = date.toLocaleString('en-US', { timeZone: timezone })
     const offset = tzOffset(+date, timezone)
     const isUTC = !Number(offset)
     let ins
     if (isUTC) { // if utcOffset is 0, turn it to UTC mode
       ins = this.utcOffset(0, keepLocalTime)
     } else {
-      ins = d(target, { locale: this.$L }).$set(MS, this.$ms)
+      // local Date holding the wall time of the target zone (valid for years 0-99 too)
+      const wall = new Date(+date + Math.round(offset * 60 * 1000))
+      const local = new Date(0)
+      local.setFullYear(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate())
+      local.setHours(wall.getUTCHours(), wall.getUTCMinutes(), wall.getUTCSeconds())
+      ins = d(local, { locale: this.$L }).$set(MS, this.$ms)
         .utcOffset(offset, true)
       if (keepLocalTime) {
         const newOffset = ins.utcOffset()
