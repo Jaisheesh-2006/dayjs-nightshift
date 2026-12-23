@@ -6,6 +6,7 @@ export default (o, c, d) => {
     const oldParse = proto.parse
     proto.parse = function (cfg) {
       const { date } = cfg
+      if (date === undefined && cfg.args.length > 0) console.warn('Passing undefined to dayjs() parses the current time. Call dayjs() without arguments if you want the current time.')
       if (typeof date === 'string' && date.length === 13) {
         console.warn(`To parse a Unix timestamp like ${date}, you should pass it as a Number. https://day.js.org/docs/en/parse/unix-timestamp-milliseconds`)
       }
