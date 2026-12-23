@@ -285,7 +285,9 @@ class Dayjs {
     const matches = (match) => {
       switch (match) {
         case 'YY':
-          return String(this.$y).slice(-2)
+        case 'YYY':
+          return String(this.$y).slice(-2) + match.slice(2)
+        case 'Y':
         case 'YYYY':
           return Utils.s(this.$y, 4, '0')
         case 'M':
