@@ -33,6 +33,15 @@ const getDateTimeFormat = (timezone, options = {}) => {
   return dtf
 }
 
+const isValidTimezone = (timezone) => {
+  try {
+    getDateTimeFormat(timezone)
+    return true
+  } catch (e) {
+    return false
+  }
+}
+
 export default (o, c, d) => {
   let defaultTimezone
 
@@ -133,8 +142,13 @@ export default (o, c, d) => {
   }
 
   d.tz = function (input, arg1, arg2) {
-    const parseFormat = arg2 && arg1
-    const timezone = arg2 || arg1 || defaultTimezone
+    let parseFormat = arg2 && arg1
+    let timezone = arg2 || arg1 || defaultTimezone
+    if (!arg2 && arg1 && !isValidTimezone(arg1)) {
+      // d.tz(input, format) falls back to the default timezone
+      parseFormat = arg1
+      timezone = defaultTimezone
+    }
     if (typeof input !== 'string') {
       // timestamp number || js Date || Day.js
       return d(input).tz(timezone)
