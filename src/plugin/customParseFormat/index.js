@@ -47,7 +47,7 @@ const meridiemMatch = (input, isLowerCase) => {
   let isAfternoon
   const { meridiem } = locale
   if (!meridiem) {
-    isAfternoon = input === (isLowerCase ? 'pm' : 'PM')
+    isAfternoon = /^p/i.test(input)
   } else {
     for (let i = 1; i <= 24; i += 1) {
       // todo: fix input === meridiem(i, 0, isLowerCase)
@@ -167,10 +167,13 @@ function makeParser(format) {
       } else {
         const { regex, parser } = token
         const part = input.slice(start)
-        const match = regex.exec(part)
-        const value = match[0]
-        parser.call(time, value)
-        input = input.replace(value, '')
+        // when the input is used up, retry on it whole, or skip the token
+        const match = regex.exec(part) || (part ? null : regex.exec(input))
+        if (part || match) {
+          const value = match[0]
+          parser.call(time, value)
+          input = input.replace(value, '')
+        }
       }
     }
     correctHours(time)
