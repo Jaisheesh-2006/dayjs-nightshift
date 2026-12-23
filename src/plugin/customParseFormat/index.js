@@ -163,7 +163,8 @@ function makeParser(format) {
     for (let i = 0, start = 0; i < length; i += 1) {
       const token = array[i]
       if (typeof token === 'string') {
-        start += token.length
+        // a separator missing from the input must not skip a digit of the next value
+        if (!/^\d+$/.test(input.slice(start))) start += token.length
       } else {
         const { regex, parser } = token
         const part = input.slice(start)
