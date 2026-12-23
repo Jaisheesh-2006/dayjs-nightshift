@@ -9,6 +9,8 @@ const typeToPos = {
   second: 5
 }
 
+const REGEX_OFFSET_SUFFIX = /:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:?\d\d)$/i
+
 // Cache time-zone lookups from Intl.DateTimeFormat,
 // as it is a *very* slow method.
 const dtfCache = {}
@@ -135,8 +137,8 @@ export default (o, c, d) => {
   d.tz = function (input, arg1, arg2) {
     const parseFormat = arg2 && arg1
     const timezone = arg2 || arg1 || defaultTimezone
-    if (typeof input !== 'string') {
-      // timestamp number || js Date || Day.js
+    // timestamp number || js Date || Day.js || string carrying its own UTC offset
+    if (typeof input !== 'string' || (!parseFormat && REGEX_OFFSET_SUFFIX.test(input))) {
       return d(input).tz(timezone)
     }
     const localTs = d.utc(input, parseFormat).valueOf()
