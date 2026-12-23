@@ -9,18 +9,24 @@ export default (o, c) => { // locale needed later
     return this.$set(string, int)
   }
 
+  // copy the full state (date, utc flag, offset, timezone) of the result into this instance
+  const assign = (ins, res) => {
+    ins.$d = res.$d
+    ins.$u = res.$u
+    ins.$offset = res.$offset
+    ins.$x = res.$x
+    ins.init()
+    return ins
+  }
+
   const oldStartOf = proto.startOf
   proto.startOf = function (units, startOf) {
-    this.$d = oldStartOf.bind(this)(units, startOf).toDate()
-    this.init()
-    return this
+    return assign(this, oldStartOf.bind(this)(units, startOf))
   }
 
   const oldAdd = proto.add
   proto.add = function (number, units) {
-    this.$d = oldAdd.bind(this)(number, units).toDate()
-    this.init()
-    return this
+    return assign(this, oldAdd.bind(this)(number, units))
   }
 
   const oldLocale = proto.locale
