@@ -132,6 +132,18 @@ export default (o, c, d) => {
     return startOfWithoutTz.tz(this.$x.$timezone, true)
   }
 
+  const oldAdd = proto.add
+  proto.add = function (number, units) {
+    const unit = this.$utils().p(units)
+    if (!this.$x || !this.$x.$timezone || (unit !== 'day' && unit !== 'week')) {
+      return oldAdd.call(this, number, units)
+    }
+    // Add calendar days on the wall clock, then resolve the offset again in the zone
+    const fmt = 'YYYY-MM-DD HH:mm:ss:SSS'
+    const added = oldAdd.call(d.utc(this.format(fmt)), number, units)
+    return d.tz(added.format(fmt), this.$x.$timezone).locale(this.$L)
+  }
+
   d.tz = function (input, arg1, arg2) {
     const parseFormat = arg2 && arg1
     const timezone = arg2 || arg1 || defaultTimezone
